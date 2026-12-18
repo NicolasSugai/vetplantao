@@ -1,4 +1,4 @@
-# 🐾 VetPlantão
+# VetPlantão
 
 **Controle de internação veterinária, simples e 100% offline.**
 
@@ -6,11 +6,11 @@ Fiz este aplicativo para a minha namorada, que é veterinária, para facilitar a
 
 > Sem internet, sem cadastro, sem complicação. Abriu, lançou, pronto.
 
-## 📥 Baixar
+## Baixar
 
 Baixe o APK na página de **[Releases](../../releases/latest)** e instale no Android. Na primeira abertura, permita as notificações para os lembretes de medicação apitarem na hora certa.
 
-## ✨ O que ele faz
+## O que ele faz
 
 - **Pacientes internados** — foto, espécie (cão/gato/outro), raça, peso, tutor e telefone, **baia**, diagnóstico, alergias e fluidoterapia
 - **Checklist de admissão automática** — 12 itens pré-programados criados ao cadastrar um novo paciente (pulseira, peso, acesso venoso, sinais vitais, glicemia, fluido, medicações, exames, baia identificada…)
@@ -23,22 +23,22 @@ Baixe o APK na página de **[Releases](../../releases/latest)** e instale no And
 - **Passagem de plantão** — resumo de todos os internados gerado automaticamente, pronto para **copiar, compartilhar no WhatsApp ou salvar como arquivo .txt**
 - **Alta e histórico** de pacientes
 
-## 📱 Tecnologia
+## Tecnologia
 
 - Android nativo em **Java**, sem dependências externas
 - Banco de dados local **SQLite** — tudo fica no aparelho, funciona totalmente offline
 - Notificações locais para os horários de medicação (reagendadas ao reiniciar o celular)
 - APK leve (~29 KB)
 
-## 🔨 Compilar
+## Compilar
 
 O `build.sh` compila e assina o APK usando `aapt2`, `javac`, `d8`, `zipalign` e `apksigner` do Android SDK (build-tools 34, plataforma android-34, JDK 17). Ajuste a variável `TC` no script para o caminho do seu toolchain e forneça um `debug.keystore`.
 
-## ⚠️ Aviso
+## Aviso
 
 Ferramenta de apoio à rotina clínica. As faixas de referência e lembretes não substituem o julgamento do médico-veterinário responsável pelo paciente.
 
-## 📄 Licença
+## Licença
 
 MIT — use, adapte e compartilhe.
 

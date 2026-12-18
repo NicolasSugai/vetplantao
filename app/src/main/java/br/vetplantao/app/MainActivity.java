@@ -10,8 +10,8 @@ import javax.crypto.*;import javax.crypto.spec.*;
 
 public class MainActivity extends Activity{
  Db db;LinearLayout root;String fotoTemp="";String aba="internado";String busca="";
- static final int TEAL=0xFF00796B,TEALD=0xFF004D40,BG=0xFFF2F7F4,CARD=0xFFFFFFFF,INK=0xFF17302A,
-  MUT=0xFF60766E,RED=0xFFC62828,AMB=0xFFEF6C00,GRN=0xFF2E7D32,MINT=0xFFE0F2F1,PEACH=0xFFFFF3E0,LINE=0xFFD7E4DE;
+ static final int TEAL=0xFF0F766E,TEALD=0xFF115E59,BG=0xFFFAFAF9,CARD=0xFFFFFFFF,INK=0xFF1C1E1D,
+  MUT=0xFF6B7280,RED=0xFFB42318,AMB=0xFFB54708,GRN=0xFF067647,MINT=0xFFEFF4F3,PEACH=0xFFFEF3E2,LINE=0xFFE4E7E5;
  static final String[] CHECK={"Identificação e pulseira conferidas","Peso aferido e registrado",
   "Acesso venoso pérvio / cateter fixado","Sinais vitais iniciais (FC, FR, T°, mucosas, TPC)",
   "Glicemia aferida","Fluidoterapia instalada e taxa conferida","Medicações prescritas e horários lançados",
@@ -20,9 +20,11 @@ public class MainActivity extends Activity{
 
  public void onCreate(Bundle b){super.onCreate(b);db=new Db(this);db.seed();
   if(Build.VERSION.SDK_INT>=33)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);
+  getWindow().setStatusBarColor(0xFFFAFAF9);getWindow().setNavigationBarColor(0xFFFAFAF9);
+  getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
   ScrollView sv=new ScrollView(this);sv.setFillViewport(true);
   root=new LinearLayout(this);root.setOrientation(1);
-  root.setPadding(dp(16),dp(14),dp(16),dp(36));root.setBackgroundColor(BG);
+  root.setPadding(dp(20),dp(20),dp(20),dp(40));root.setBackgroundColor(BG);
   sv.addView(root);setContentView(sv);reagendarTudo();telaPacientes();}
 
  int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
@@ -30,32 +32,34 @@ public class MainActivity extends Activity{
  GradientDrawable roundStroke(int cor,int r,int stroke){GradientDrawable g=round(cor,r);g.setStroke(dp(1),stroke);return g;}
  TextView tv(String s,int sz,int cor,boolean bold){TextView t=new TextView(this);t.setText(s==null?"":s);
   t.setTextSize(sz);t.setTextColor(cor);if(bold)t.setTypeface(Typeface.DEFAULT_BOLD);
-  t.setPadding(0,dp(2),0,dp(2));return t;}
+  t.setPadding(0,dp(2),0,dp(2));t.setLineSpacing(0,1.15f);return t;}
  Button btn(String s,int cor){Button b=new Button(this);b.setText(s);b.setTextColor(0xFFFFFFFF);
-  b.setTextSize(16);b.setTypeface(Typeface.DEFAULT_BOLD);b.setAllCaps(false);
-  b.setBackground(round(cor,28));b.setPadding(dp(18),0,dp(18),0);
-  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(54));p.setMargins(0,dp(6),0,dp(6));
+  b.setTextSize(15);b.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));b.setAllCaps(false);
+  b.setBackground(round(cor,10));b.setPadding(dp(16),0,dp(16),0);b.setStateListAnimator(null);b.setElevation(0);
+  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(50));p.setMargins(0,dp(5),0,dp(5));
   b.setLayoutParams(p);return b;}
- Button btnGhost(String s){Button b=btn(s,CARD);b.setTextColor(TEALD);b.setBackground(roundStroke(CARD,28,LINE));return b;}
+ Button btnGhost(String s){Button b=btn(s,CARD);b.setTextColor(INK);b.setBackground(roundStroke(CARD,10,LINE));return b;}
  LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setOrientation(1);
-  c.setBackground(round(CARD,20));c.setElevation(dp(2));c.setPadding(dp(16),dp(14),dp(16),dp(14));
+  c.setBackground(roundStroke(CARD,12,LINE));c.setElevation(0);c.setPadding(dp(16),dp(14),dp(16),dp(14));
   LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(6),0,dp(6));
   c.setLayoutParams(p);root.addView(c);return c;}
  LinearLayout cardIn(LinearLayout pai,int cor){LinearLayout c=new LinearLayout(this);c.setOrientation(1);
-  c.setBackground(round(cor,16));c.setPadding(dp(14),dp(10),dp(14),dp(10));
+  c.setBackground(roundStroke(cor,10,LINE));c.setPadding(dp(14),dp(10),dp(14),dp(10));
   LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(5),0,dp(5));
   c.setLayoutParams(p);pai.addView(c);return c;}
  void header(String titulo,String sub){LinearLayout h=new LinearLayout(this);h.setOrientation(1);
-  GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{TEAL,0xFF26A69A});
-  g.setCornerRadius(dp(24));h.setBackground(g);h.setPadding(dp(20),dp(18),dp(20),dp(18));
-  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,0,0,dp(10));h.setLayoutParams(p);
-  h.addView(tv(titulo,26,0xFFFFFFFF,true));
-  if(sub!=null&&!sub.isEmpty())h.addView(tv(sub,14,0xFFE0F2F1,false));root.addView(h);}
- void secao(String s){TextView t=tv(s,19,TEALD,true);t.setPadding(dp(4),dp(16),0,dp(2));root.addView(t);}
+  h.setPadding(dp(2),dp(6),dp(2),dp(14));
+  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,0,0,dp(6));h.setLayoutParams(p);
+  TextView tt=tv(titulo,24,INK,true);tt.setLetterSpacing(-0.01f);h.addView(tt);
+  if(sub!=null&&!sub.isEmpty())h.addView(tv(sub,14,MUT,false));
+  root.addView(h);
+  View div=new View(this);div.setBackgroundColor(LINE);
+  div.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(1)));root.addView(div);}
+ void secao(String s){TextView t=tv(s.toUpperCase(),12,MUT,true);t.setLetterSpacing(0.08f);t.setPadding(dp(2),dp(22),0,dp(6));root.addView(t);}
  EditText campo(LinearLayout pai,String label,String hint,String valor,boolean numero){
   pai.addView(tv(label,13,MUT,true));
   EditText e=new EditText(this);e.setHint(hint);e.setText(valor==null?"":valor);e.setTextSize(16);
-  e.setTextColor(INK);e.setHintTextColor(0xFF9DB4AB);e.setBackground(roundStroke(0xFFF8FBF9,14,LINE));
+  e.setTextColor(INK);e.setHintTextColor(0xFF9CA3AF);e.setBackground(roundStroke(CARD,10,LINE));
   e.setPadding(dp(14),dp(12),dp(14),dp(12));e.setSingleLine(false);
   if(numero)e.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);
   LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(2),0,dp(10));
@@ -63,21 +67,21 @@ public class MainActivity extends Activity{
  AutoCompleteTextView campoAuto(LinearLayout pai,String label,String hint,String valor,List<String> opcoes){
   pai.addView(tv(label,13,MUT,true));
   AutoCompleteTextView e=new AutoCompleteTextView(this);e.setHint(hint);e.setText(valor==null?"":valor);
-  e.setTextSize(16);e.setTextColor(INK);e.setHintTextColor(0xFF9DB4AB);
-  e.setBackground(roundStroke(0xFFF8FBF9,14,LINE));e.setPadding(dp(14),dp(12),dp(14),dp(12));
+  e.setTextSize(16);e.setTextColor(INK);e.setHintTextColor(0xFF9CA3AF);
+  e.setBackground(roundStroke(CARD,10,LINE));e.setPadding(dp(14),dp(12),dp(14),dp(12));
   e.setThreshold(0);e.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_dropdown_item_1line,opcoes));
   e.setOnFocusChangeListener((v,f)->{if(f)e.showDropDown();});
   LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(2),0,dp(10));
   e.setLayoutParams(p);pai.addView(e);return e;}
  Spinner seletor(LinearLayout pai,String label,String[] opcoes,int sel){
   pai.addView(tv(label,13,MUT,true));
-  LinearLayout box=new LinearLayout(this);box.setBackground(roundStroke(0xFFF8FBF9,14,LINE));
+  LinearLayout box=new LinearLayout(this);box.setBackground(roundStroke(CARD,10,LINE));
   box.setPadding(dp(8),dp(4),dp(8),dp(4));
   LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(2),0,dp(10));box.setLayoutParams(p);
   Spinner sp=new Spinner(this);sp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,opcoes));
   if(sel>=0&&sel<opcoes.length)sp.setSelection(sel);
   sp.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(48)));box.addView(sp);pai.addView(box);return sp;}
- TextView chip(String s,int bg,int fg){TextView t=tv("  "+s+"  ",13,fg,true);t.setBackground(round(bg,14));
+ TextView chip(String s,int bg,int fg){TextView t=tv(s,12,fg,true);t.setBackground(round(bg,6));
   t.setPadding(dp(10),dp(5),dp(10),dp(5));
   LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.setMargins(0,dp(3),dp(6),dp(3));
   t.setLayoutParams(p);return t;}
@@ -102,21 +106,21 @@ public class MainActivity extends Activity{
 
  // ---------------- lista / abas ----------------
  void telaPacientes(){root.removeAllViews();
-  header("🐾 VetPlantão","Internação • "+fmt(System.currentTimeMillis()));
+  header("VetPlantão","Internação • "+fmt(System.currentTimeMillis()));
   LinearLayout abas=new LinearLayout(this);abas.setOrientation(0);
-  for(String[] a:new String[][]{{"internado","🏥 Internados"},{"alta","🏠 Altas"}}){
-   Button b=btn(a[1],aba.equals(a[0])?TEAL:0xFFB9CCC4);
-   LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(50),1);p.setMargins(dp(3),0,dp(3),dp(4));
+  for(String[] a:new String[][]{{"internado","Internados"},{"alta","Altas"}}){
+   Button b=aba.equals(a[0])?btn(a[1],TEAL):btnGhost(a[1]);
+   LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(46),1);p.setMargins(dp(3),dp(10),dp(3),dp(6));
    b.setLayoutParams(p);final String v=a[0];
    b.setOnClickListener(x->{aba=v;telaPacientes();});abas.addView(b);}
   root.addView(abas);
   LinearLayout kBusca=card();
   EditText b=campo(kBusca,"Buscar","Nome, baia, tutor ou espécie",busca,false);
-  Button bb=btnGhost("🔎 Buscar");bb.setOnClickListener(x->{busca=b.getText().toString().trim();telaPacientes();});
+  Button bb=btnGhost("Buscar");bb.setOnClickListener(x->{busca=b.getText().toString().trim();telaPacientes();});
   kBusca.addView(bb);
   String where=aba.equals("internado")?"status='internado'":"status!='internado'";
   Cursor c=db.getReadableDatabase().rawQuery(
-   "SELECT * FROM pacientes WHERE "+where+" AND (nome LIKE ? OR baia LIKE ? OR tutor LIKE ? OR especie LIKE ?) ORDER BY "+
+   "SELECT * FROM pacientes WHERE "+where+"AND (nome LIKE ? OR baia LIKE ? OR tutor LIKE ? OR especie LIKE ?) ORDER BY "+
    (aba.equals("internado")?"baia,nome":"alta_ts DESC,id DESC"),
    new String[]{"%"+busca+"%","%"+busca+"%","%"+busca+"%","%"+busca+"%"});
   if(c.getCount()==0)root.addView(tv(aba.equals("internado")
@@ -131,18 +135,18 @@ public class MainActivity extends Activity{
    if(!col(c,"diagnostico").isEmpty())colu.addView(tv("Dx: "+col(c,"diagnostico"),14,INK,false));
    LinearLayout chips=new LinearLayout(this);chips.setOrientation(0);
    if(aba.equals("internado")){
-    String prox=proximaDose(id);if(!prox.isEmpty())chips.addView(chip("💊 "+prox,PEACH,AMB));
-    int comp=complicacoesAtivas(id);if(comp>0)chips.addView(chip("⚠️ "+comp+" complicação(ões)",0xFFFFEBEE,RED));
+    String prox=proximaDose(id);if(!prox.isEmpty())chips.addView(chip(prox,PEACH,AMB));
+    int comp=complicacoesAtivas(id);if(comp>0)chips.addView(chip(comp+" complicação(ões)",0xFFFDECEA,RED));
    }else chips.addView(chip(rotuloStatus(col(c,"status"))+" • "+fmt(colL(c,"alta_ts")),MINT,TEALD));
    colu.addView(chips);linha.addView(colu);k.addView(linha);
    k.setOnClickListener(v->telaPaciente(id));}
   c.close();
   Button novo=btn("+ Novo paciente",TEAL);novo.setOnClickListener(v->formPaciente(-1));root.addView(novo);
-  Button plantao=btn("📋 Passagem de plantão (.txt / WhatsApp)",0xFF37474F);
+  Button plantao=btnGhost("Passagem de plantão");
   plantao.setOnClickListener(v->telaPlantao());root.addView(plantao);
-  Button cat=btnGhost("🗂️ Catálogos salvos (espécies, raças, medicamentos, procedimentos)");
+  Button cat=btnGhost("Catálogos");
   cat.setOnClickListener(v->telaCatalogos());root.addView(cat);
-  Button bkp=btnGhost("🔐 Backup com senha (exportar / importar)");
+  Button bkp=btnGhost("Backup");
   bkp.setOnClickListener(v->telaBackup());root.addView(bkp);
   root.addView(tv("Referência rápida — Cão: FC 60–140, FR 10–30, T° 37,5–39,2°C • Gato: FC 140–220, FR 20–42, T° 37,8–39,2°C • TPC <2s • Glicemia 70–150 mg/dL. Silvestres: conferir faixa da espécie.",12,MUT,false));}
  String rotuloStatus(String s){return s.equals("obito")?"Óbito":s.equals("transferencia")?"Transferência":"Alta";}
@@ -151,7 +155,7 @@ public class MainActivity extends Activity{
   int n=c.moveToFirst()?c.getInt(0):0;c.close();return n;}
  ImageView fotoView(String path,int tam){ImageView iv=new ImageView(this);
   iv.setLayoutParams(new LinearLayout.LayoutParams(dp(tam),dp(tam)));
-  iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setBackground(round(MINT,16));iv.setClipToOutline(true);
+  iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setBackground(round(0xFFEFF1F0,10));iv.setClipToOutline(true);
   if(path!=null&&!path.isEmpty()&&new File(path).exists()){
    Bitmap bm=BitmapFactory.decodeFile(path);if(bm!=null)iv.setImageBitmap(bm);
    else iv.setImageResource(android.R.drawable.ic_menu_gallery);}
@@ -159,7 +163,7 @@ public class MainActivity extends Activity{
  String proximaDose(int pid){Cursor c=db.getReadableDatabase().rawQuery(
   "SELECT nome,proxima FROM meds WHERE paciente=? AND ativo=1 ORDER BY proxima LIMIT 1",new String[]{""+pid});
   String s="";if(c.moveToFirst()){long p=c.getLong(1);
-   s=c.getString(0)+" "+hora(p)+(p<System.currentTimeMillis()?" ⚠️":"");}c.close();return s;}
+   s=c.getString(0)+" "+hora(p)+(p<System.currentTimeMillis()?" (atrasada)":"");}c.close();return s;}
 
  // ---------------- cadastro fácil ----------------
  void formPaciente(int id){root.removeAllViews();fotoTemp="";
@@ -169,10 +173,10 @@ public class MainActivity extends Activity{
    if(c.moveToFirst())for(int i=0;i<c.getColumnCount();i++)v.put(c.getColumnName(i),c.isNull(i)?"":c.getString(i));
    c.close();fotoTemp=v.getOrDefault("foto","");}
   LinearLayout k=card();
-  k.addView(tv("📷 Foto",15,TEALD,true));
+  k.addView(tv("Foto",15,TEALD,true));
   final ImageView preview=fotoView(fotoTemp,110);k.addView(preview);
   LinearLayout fotoBtns=new LinearLayout(this);fotoBtns.setOrientation(0);
-  Button cam=btn("📸 Tirar foto",TEAL);Button gal=btnGhost("🖼️ Galeria");
+  Button cam=btn("Tirar foto",TEAL);Button gal=btnGhost("Galeria");
   LinearLayout.LayoutParams pf=new LinearLayout.LayoutParams(0,dp(52),1);pf.setMargins(dp(3),dp(6),dp(3),dp(6));
   cam.setLayoutParams(pf);gal.setLayoutParams(pf);
   cam.setOnClickListener(x->tirarFoto());gal.setOnClickListener(x->{
@@ -198,8 +202,8 @@ public class MainActivity extends Activity{
   EditText tel=campo(k2,"Telefone do tutor","WhatsApp",v.getOrDefault("telefone",""),false);
   EditText alerg=campo(k2,"Alergias","Se houver",v.getOrDefault("alergias",""),false);
   EditText fluido=campo(k2,"Fluidoterapia","Ex.: RL 20 ml/h",v.getOrDefault("fluido",""),false);
-  root.addView(tv("💊 Medicamento não precisa agora — você lança depois, no prontuário.",14,MUT,false));
-  Button salvar=btn(id<0?"Salvar e admitir ✅":"Salvar",TEAL);
+  root.addView(tv("Medicação pode ser lançada depois, no prontuário.",14,MUT,false));
+  Button salvar=btn(id<0?"Salvar e admitir":"Salvar",TEAL);
   salvar.setOnClickListener(x->{if(nome.getText().toString().trim().isEmpty()){toast("Informe o nome");return;}
    String especie=esp.getText().toString().trim();if(especie.isEmpty())especie="Cão";
    salvarCatalogo("especie",especie,"");
@@ -215,7 +219,7 @@ public class MainActivity extends Activity{
     pid=(int)w.insert("pacientes",null,cv);
     for(String item:CHECK){ContentValues cc=new ContentValues();cc.put("paciente",pid);
      cc.put("item",item);cc.put("feito",0);w.insert("checklist",null,cc);}
-    toast("Paciente admitido — checklist criada ✅");}
+    toast("Paciente admitido");}
    else w.update("pacientes",cv,"id=?",new String[]{""+id});
    telaPaciente(pid);});
   root.addView(salvar);
@@ -231,18 +235,18 @@ public class MainActivity extends Activity{
  protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);
   if(res!=RESULT_OK)return;
   if(req==8){if(arquivoFotoTemp!=null&&arquivoFotoTemp.exists()&&arquivoFotoTemp.length()>0){
-    fotoTemp=arquivoFotoTemp.getAbsolutePath();toast("Foto tirada 📸");}
+    fotoTemp=arquivoFotoTemp.getAbsolutePath();toast("Foto anexada");}
    else if(data!=null&&data.getExtras()!=null&&data.getExtras().get("data") instanceof Bitmap){
     try{File f=new File(getFilesDir(),"foto_"+System.currentTimeMillis()+".jpg");
      FileOutputStream o=new FileOutputStream(f);
      ((Bitmap)data.getExtras().get("data")).compress(Bitmap.CompressFormat.JPEG,90,o);o.close();
-     fotoTemp=f.getAbsolutePath();toast("Foto tirada 📸");}catch(Exception e){}}
+     fotoTemp=f.getAbsolutePath();toast("Foto anexada");}catch(Exception e){}}
    return;}
   if(req==7&&data!=null){try{Uri u=data.getData();
    File f=new File(getFilesDir(),"foto_"+System.currentTimeMillis()+".jpg");
    InputStream in=getContentResolver().openInputStream(u);FileOutputStream out=new FileOutputStream(f);
    byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)out.write(buf,0,n);in.close();out.close();
-   fotoTemp=f.getAbsolutePath();toast("Foto anexada 📷");}catch(Exception e){toast("Não consegui anexar a foto");}}
+   fotoTemp=f.getAbsolutePath();toast("Foto anexada ");}catch(Exception e){toast("Não consegui anexar a foto");}}
   if(req==21&&data!=null&&data.getData()!=null)exportarPara(data.getData());
   if(req==22&&data!=null&&data.getData()!=null)pedirSenhaImportar(data.getData());}
 
@@ -253,31 +257,31 @@ public class MainActivity extends Activity{
   String nome=col(c,"nome"),esp=col(c,"especie"),status=col(c,"status");
   boolean internado=status.equals("internado");
   header(nome+(col(c,"baia").isEmpty()?"":"  •  Baia "+col(c,"baia")),
-   internado?"Internado desde "+fmt(colL(c,"admissao")):rotuloStatus(status)+" em "+fmt(colL(c,"alta_ts")));
+   internado?"Internado desde "+fmt(colL(c,"admissao")):rotuloStatus(status)+"em "+fmt(colL(c,"alta_ts")));
   LinearLayout cab=card();LinearLayout linha=new LinearLayout(this);linha.setOrientation(0);
   linha.addView(fotoView(col(c,"foto"),92));
   LinearLayout colu=new LinearLayout(this);colu.setOrientation(1);colu.setPadding(dp(12),0,0,0);
   colu.addView(tv(esp+" "+col(c,"raca")+" • "+col(c,"peso")+" kg",15,MUT,false));
   if(!col(c,"tutor").isEmpty())colu.addView(tv("Tutor: "+col(c,"tutor")+" "+col(c,"telefone"),14,MUT,false));
   if(!col(c,"diagnostico").isEmpty())colu.addView(tv("Dx: "+col(c,"diagnostico"),15,INK,false));
-  if(!col(c,"alergias").isEmpty())colu.addView(tv("⚠️ Alergias: "+col(c,"alergias"),14,RED,true));
-  if(!col(c,"fluido").isEmpty())colu.addView(tv("💧 Fluido: "+col(c,"fluido"),14,TEAL,false));
+  if(!col(c,"alergias").isEmpty())colu.addView(tv("Alergias: "+col(c,"alergias"),14,RED,true));
+  if(!col(c,"fluido").isEmpty())colu.addView(tv("Fluido: "+col(c,"fluido"),14,TEAL,false));
   linha.addView(colu);cab.addView(linha);c.close();
 
   // complicações
-  secao("⚠️ Complicações");
+  secao("Complicações");
   Cursor cp=db.getReadableDatabase().rawQuery(
    "SELECT * FROM complicacoes WHERE paciente=? ORDER BY resolvida,ts DESC",new String[]{""+id});
   if(cp.getCount()==0)root.addView(tv("Nenhuma complicação marcada.",14,MUT,false));
   while(cp.moveToNext()){final int cid=colI(cp,"id");boolean res=colI(cp,"resolvida")==1;
    LinearLayout k=card();if(!res)k.setBackground(round(0xFFFFF8E1,20));
-   k.addView(tv((res?"✅ ":"⚠️ ")+col(cp,"texto")+"  •  "+col(cp,"gravidade"),16,res?MUT:INK,!res));
+   k.addView(tv((res?"Resolvida: ":"")+col(cp,"texto")+"  •  "+col(cp,"gravidade"),16,res?MUT:INK,!res));
    k.addView(tv(fmt(colL(cp,"ts"))+(res?" • resolvida":""),13,MUT,false));
    if(!res&&internado){Button r=btnGhost("Marcar resolvida");
     r.setOnClickListener(x->{ContentValues cv=new ContentValues();cv.put("resolvida",1);
      db.getWritableDatabase().update("complicacoes",cv,"id=?",new String[]{""+cid});telaPaciente(id);});
     k.addView(r);}}cp.close();
-  if(internado){Button addC=btn("+ Marcar complicação",AMB);
+  if(internado){Button addC=btnGhost("+ Marcar complicação");
    addC.setOnClickListener(x->formComplicacao(id));root.addView(addC);}
 
   // vitais
@@ -286,12 +290,11 @@ public class MainActivity extends Activity{
   if(vt.getCount()==0)root.addView(tv("Nenhum registro ainda.",14,MUT,false));
   boolean primeiro=true;
   while(vt.moveToNext()){LinearLayout k=card();
-   k.addView(tv(fmt(colL(vt,"ts"))+"  FC "+col(vt,"fc")+"  FR "+col(vt,"fr")+"  T° "+col(vt,"temp")+"°C",
+   k.addView(tv(fmt(colL(vt,"ts"))+"FC "+col(vt,"fc")+"FR "+col(vt,"fr")+"T° "+col(vt,"temp")+"°C",
     16,primeiro?INK:MUT,primeiro));
-   k.addView(tv("Mucosas "+col(vt,"mucosa")+" • TPC "+col(vt,"tpc")+"s • Glicemia "+col(vt,"glicemia")+" mg/dL"
-    +(col(vt,"obs").isEmpty()?"":" • "+col(vt,"obs")),14,MUT,false));
+   k.addView(tv("Mucosas "+col(vt,"mucosa")+" • TPC "+col(vt,"tpc")+"s • Glicemia "+col(vt,"glicemia")+" mg/dL"+(col(vt,"obs").isEmpty()?"":" • "+col(vt,"obs")),14,MUT,false));
    String alerta=alertaVitais(esp,col(vt,"fc"),col(vt,"fr"),col(vt,"temp"),col(vt,"glicemia"));
-   if(!alerta.isEmpty())k.addView(tv("⚠️ "+alerta,14,RED,true));primeiro=false;}vt.close();
+   if(!alerta.isEmpty())k.addView(tv(alerta,14,RED,true));primeiro=false;}vt.close();
   if(internado){Button addV=btn("+ Lançar sinais vitais",TEAL);
    addV.setOnClickListener(x->formVitais(id,esp));root.addView(addV);}
 
@@ -301,10 +304,10 @@ public class MainActivity extends Activity{
   if(m.getCount()==0)root.addView(tv("Nenhuma medicação programada.",14,MUT,false));
   while(m.moveToNext()){final int mid=colI(m,"id");final long prox=colL(m,"proxima");final int freq=colI(m,"freq");
    LinearLayout k=card();
-   k.addView(tv("💊 "+col(m,"nome")+" "+col(m,"dose")+" "+col(m,"via")+" • de "+freq+"/"+freq+"h",16,INK,true));
-   k.addView(tv("Próxima dose: "+fmt(prox)+(prox<System.currentTimeMillis()?" ⚠️ ATRASADA":""),
+   k.addView(tv(col(m,"nome")+" "+col(m,"dose")+" "+col(m,"via")+" • de "+freq+"/"+freq+"h",16,INK,true));
+   k.addView(tv("Próxima dose: "+fmt(prox)+(prox<System.currentTimeMillis()?" — ATRASADA":""),
     15,prox<System.currentTimeMillis()?RED:AMB,true));
-   if(internado){Button dar=btn("✅ Administrar agora",GRN);
+   if(internado){Button dar=btn("Administrar agora",TEAL);
     dar.setOnClickListener(x->{long agora=System.currentTimeMillis();long nova=prox;
      while(nova<=agora)nova+=freq*3600000L;
      ContentValues cv=new ContentValues();cv.put("proxima",nova);
@@ -315,14 +318,14 @@ public class MainActivity extends Activity{
     Button parar=btnGhost("Suspender medicação");
     parar.setOnClickListener(x->{ContentValues cv=new ContentValues();cv.put("ativo",0);
      db.getWritableDatabase().update("meds",cv,"id=?",new String[]{""+mid});telaPaciente(id);});k.addView(parar);}}m.close();
-  if(internado){Button addM=btn("+ Nova medicação (horários automáticos)",TEAL);
+  if(internado){Button addM=btn("+ Nova medicação",TEAL);
    addM.setOnClickListener(x->formMed(id));root.addView(addM);}
 
   // procedimentos + exames
   secao("Procedimentos e exames");
   Cursor pr=db.getReadableDatabase().rawQuery("SELECT * FROM procedimentos WHERE paciente=? ORDER BY feito,quando",new String[]{""+id});
   while(pr.moveToNext()){final int pid2=colI(pr,"id");LinearLayout k=card();
-   k.addView(tv((colI(pr,"feito")==1?"✅ ":"🕐 ")+col(pr,"nome")+" • "+fmt(colL(pr,"quando")),15,INK,false));
+   k.addView(tv((colI(pr,"feito")==1?"Feito: ":"Pendente: ")+col(pr,"nome")+" • "+fmt(colL(pr,"quando")),15,INK,false));
    if(!col(pr,"obs").isEmpty())k.addView(tv(col(pr,"obs"),14,MUT,false));
    if(colI(pr,"feito")==0&&internado){Button feito=btnGhost("Marcar feito");
     feito.setOnClickListener(x->{ContentValues cv=new ContentValues();cv.put("feito",1);
@@ -330,11 +333,11 @@ public class MainActivity extends Activity{
     k.addView(feito);}}pr.close();
   Cursor ex=db.getReadableDatabase().rawQuery("SELECT * FROM exames WHERE paciente=? ORDER BY quando",new String[]{""+id});
   while(ex.moveToNext()){final int eid=colI(ex,"id");LinearLayout k=card();
-   k.addView(tv((colI(ex,"feito")==1?"✅ ":"🕐 ")+col(ex,"tipo")+" • "+fmt(colL(ex,"quando")),15,INK,false));
+   k.addView(tv((colI(ex,"feito")==1?"Feito: ":"Pendente: ")+col(ex,"tipo")+" • "+fmt(colL(ex,"quando")),15,INK,false));
    if(!col(ex,"resultado").isEmpty())k.addView(tv(col(ex,"resultado"),14,MUT,false));
    if(colI(ex,"feito")==0&&internado){Button feito=btnGhost("Marcar feito / lançar resultado");
     feito.setOnClickListener(x->formResultado(eid,id));k.addView(feito);}}ex.close();
-  if(internado){Button addP=btn("+ Procedimento (catálogo salvo)",TEAL);
+  if(internado){Button addP=btn("+ Procedimento",TEAL);
    addP.setOnClickListener(x->formProcedimento(id));root.addView(addP);
    Button addE=btnGhost("+ Agendar exame");addE.setOnClickListener(x->formExame(id));root.addView(addE);}
 
@@ -343,29 +346,29 @@ public class MainActivity extends Activity{
   LinearLayout kck=card();
   Cursor ck=db.getReadableDatabase().rawQuery("SELECT * FROM checklist WHERE paciente=? ORDER BY id",new String[]{""+id});
   while(ck.moveToNext()){final int cid=colI(ck,"id");CheckBox cb=new CheckBox(this);
-   cb.setText(col(ck,"item"));cb.setTextSize(15);cb.setTextColor(INK);cb.setChecked(colI(ck,"feito")==1);
+   cb.setButtonTintList(android.content.res.ColorStateList.valueOf(TEAL));cb.setText(col(ck,"item"));cb.setTextSize(15);cb.setTextColor(INK);cb.setChecked(colI(ck,"feito")==1);
    cb.setPadding(dp(6),dp(8),dp(6),dp(8));
    cb.setOnCheckedChangeListener((b,sel)->{ContentValues cv=new ContentValues();cv.put("feito",sel?1:0);
     db.getWritableDatabase().update("checklist",cv,"id=?",new String[]{""+cid});});
    kck.addView(cb);}ck.close();
 
-  Button edit=btnGhost("✏️ Editar paciente / foto");edit.setOnClickListener(x->formPaciente(id));root.addView(edit);
-  if(internado){Button alta=btn("Dar alta / encerrar internação",AMB);
+  Button edit=btnGhost("Editar paciente");edit.setOnClickListener(x->formPaciente(id));root.addView(edit);
+  if(internado){Button alta=btnGhost("Dar alta / encerrar internação");
    alta.setOnClickListener(x->dialogAlta(id));root.addView(alta);}
-  else{Button re=btn("↩️ Readmitir (voltar a internado)",TEAL);
+  else{Button re=btn("↩ Readmitir (voltar a internado)",TEAL);
    re.setOnClickListener(x->{ContentValues cv=new ContentValues();cv.put("status","internado");
     cv.put("admissao",System.currentTimeMillis());cv.put("alta_ts",0);
     db.getWritableDatabase().update("pacientes",cv,"id=?",new String[]{""+id});
-    aba="internado";toast("Readmitido 🏥");telaPaciente(id);});root.addView(re);}
+    aba="internado";toast("Paciente readmitido");telaPaciente(id);});root.addView(re);}
   Button vol=btn("← Pacientes",TEAL);vol.setOnClickListener(x->telaPacientes());root.addView(vol);}
  void dialogAlta(int id){new AlertDialog.Builder(this).setTitle("Encerrar internação")
-  .setItems(new String[]{"🏠 Alta","↗️ Transferência","🕊️ Óbito"},(d,w)->{
+  .setItems(new String[]{"Alta","Transferência","Óbito"},(d,w)->{
    String[] st={"alta","transferencia","obito"};
    ContentValues cv=new ContentValues();cv.put("status",st[w]);cv.put("alta_ts",System.currentTimeMillis());
    db.getWritableDatabase().update("pacientes",cv,"id=?",new String[]{""+id});
    ContentValues cm=new ContentValues();cm.put("ativo",0);
    db.getWritableDatabase().update("meds",cm,"paciente=?",new String[]{""+id});
-   aba="alta";toast(rotuloStatus(st[w])+" registrada");telaPacientes();})
+   aba="alta";toast(rotuloStatus(st[w])+"registrada");telaPacientes();})
   .setNegativeButton("Cancelar",null).show();}
 
  void formComplicacao(int id){root.removeAllViews();header("Marcar complicação","Fica em destaque no prontuário e no plantão");
@@ -374,12 +377,12 @@ public class MainActivity extends Activity{
    "",Arrays.asList("Vômito","Diarreia","Dispneia","Hipotermia","Hipertermia","Hipoglicemia","Dor não controlada",
     "Convulsão","Sangramento","Não urinou","Não comeu","Cateter perdido","Queda de pressão","Arritmia"));
   Spinner grav=seletor(k,"Gravidade",new String[]{"Leve","Moderada","Grave"},0);
-  Button salvar=btn("Marcar ⚠️",AMB);
+  Button salvar=btn("Marcar complicação",TEAL);
   salvar.setOnClickListener(x->{if(texto.getText().toString().trim().isEmpty()){toast("Descreva a complicação");return;}
    ContentValues cv=new ContentValues();cv.put("paciente",id);cv.put("ts",System.currentTimeMillis());
    cv.put("texto",texto.getText().toString().trim());cv.put("gravidade",grav.getSelectedItem().toString());
    cv.put("resolvida",0);db.getWritableDatabase().insert("complicacoes",null,cv);
-   toast("Complicação marcada ⚠️");telaPaciente(id);});root.addView(salvar);
+   toast("Complicação registrada");telaPaciente(id);});root.addView(salvar);
   Button vol=btnGhost("← Voltar");vol.setOnClickListener(x->telaPaciente(id));root.addView(vol);}
 
  String alertaVitais(String esp,String fcS,String frS,String tS,String gS){
@@ -406,16 +409,16 @@ public class MainActivity extends Activity{
    cv.put("tpc",tpc.getText().toString());cv.put("glicemia",gli.getText().toString());cv.put("obs",obs.getText().toString());
    db.getWritableDatabase().insert("vitais",null,cv);
    String a=alertaVitais(esp,fc.getText().toString(),fr.getText().toString(),temp.getText().toString(),gli.getText().toString());
-   toast(a.isEmpty()?"Vitais dentro da faixa ✅":"⚠️ "+a);telaPaciente(id);});root.addView(salvar);
+   toast(a.isEmpty()?"Vitais dentro da faixa":" "+a);telaPaciente(id);});root.addView(salvar);
   Button vol=btnGhost("← Voltar");vol.setOnClickListener(x->telaPaciente(id));root.addView(vol);}
- void formMed(int id){root.removeAllViews();header("Nova medicação","Horários calculados e lembrete automático 🔔");
+ void formMed(int id){root.removeAllViews();header("Nova medicação","Horários e lembrete automáticos");
   LinearLayout k=card();
   AutoCompleteTextView nome=campoAuto(k,"Medicamento *","Digite ou escolha do catálogo salvo","",catalogo("medicamento"));
   EditText dose=campo(k,"Dose","Ex.: 25 mg/kg = 0,5 ml","",false);
   Spinner via=seletor(k,"Via",new String[]{"IV","IM","SC","VO","Tópico","Inalação","Oftálmica","Otológica"},0);
   Spinner freq=seletor(k,"Frequência",new String[]{"de 4/4h","de 6/6h","de 8/8h","de 12/12h","de 24/24h","dose única"},2);
   EditText emHoras=campo(k,"Primeira dose em quantas horas?","0 = agora","0",true);
-  Button salvar=btn("Programar + lembrete 🔔",TEAL);
+  Button salvar=btn("Programar medicação",TEAL);
   salvar.setOnClickListener(x->{if(nome.getText().toString().trim().isEmpty()){toast("Informe o medicamento");return;}
    salvarCatalogo("medicamento",nome.getText().toString(),"");
    int[] horas={4,6,8,12,24,24};int f=horas[freq.getSelectedItemPosition()];
@@ -424,7 +427,7 @@ public class MainActivity extends Activity{
    cv.put("dose",dose.getText().toString());cv.put("via",via.getSelectedItem().toString());
    cv.put("freq",f);cv.put("inicio",System.currentTimeMillis());cv.put("proxima",prox);cv.put("ativo",1);
    long mid=db.getWritableDatabase().insert("meds",null,cv);agendar((int)mid);
-   toast("Programado. Dose às "+fmt(prox)+" 🔔");telaPaciente(id);});root.addView(salvar);
+   toast("Programado. Dose às "+fmt(prox)+" ");telaPaciente(id);});root.addView(salvar);
   Button vol=btnGhost("← Voltar");vol.setOnClickListener(x->telaPaciente(id));root.addView(vol);}
  void formProcedimento(int id){root.removeAllViews();header("Procedimento","Catálogo salvo — reutilize nos próximos pacientes");
   LinearLayout k=card();
@@ -437,7 +440,7 @@ public class MainActivity extends Activity{
    ContentValues cv=new ContentValues();cv.put("paciente",id);cv.put("nome",nome.getText().toString().trim());
    cv.put("quando",System.currentTimeMillis()+(long)(num(emHoras.getText().toString())*3600000));
    cv.put("feito",0);cv.put("obs",obs.getText().toString());
-   db.getWritableDatabase().insert("procedimentos",null,cv);toast("Procedimento agendado 🕐");telaPaciente(id);});
+   db.getWritableDatabase().insert("procedimentos",null,cv);toast("Procedimento agendado ");telaPaciente(id);});
   root.addView(salvar);
   Button vol=btnGhost("← Voltar");vol.setOnClickListener(x->telaPaciente(id));root.addView(vol);}
  void formExame(int id){root.removeAllViews();header("Agendar exame","");
@@ -451,7 +454,7 @@ public class MainActivity extends Activity{
    cv.put("tipo",tipo.getText().toString());
    cv.put("quando",System.currentTimeMillis()+(long)(num(emHoras.getText().toString())*3600000));
    cv.put("resultado","");cv.put("feito",0);db.getWritableDatabase().insert("exames",null,cv);
-   toast("Exame agendado 🕐");telaPaciente(id);});root.addView(salvar);
+   toast("Exame agendado ");telaPaciente(id);});root.addView(salvar);
   Button vol=btnGhost("← Voltar");vol.setOnClickListener(x->telaPaciente(id));root.addView(vol);}
  void formResultado(int eid,int pid){root.removeAllViews();header("Resultado do exame","");
   LinearLayout k=card();EditText res=campo(k,"Resultado / observação","","",false);
@@ -462,7 +465,7 @@ public class MainActivity extends Activity{
   root.addView(salvar);}
 
  // ---------------- catálogos ----------------
- void telaCatalogos(){root.removeAllViews();header("🗂️ Catálogos salvos","Tudo que você cadastra fica salvo e reutilizável");
+ void telaCatalogos(){root.removeAllViews();header("Catálogos","Tudo que você cadastra fica salvo e reutilizável");
   String[][] tipos={{"especie","Espécies (inclui silvestres)"},{"raca","Raças / nomes científicos"},
    {"medicamento","Medicamentos"},{"procedimento","Procedimentos"}};
   for(String[] t:tipos){secao(t[1]);
@@ -485,19 +488,18 @@ public class MainActivity extends Activity{
 
  // ---------------- backup com senha ----------------
  String senhaBackup="";
- void telaBackup(){root.removeAllViews();header("🔐 Backup com senha","Arquivo criptografado, igual ao Erpocket — sem a senha, não abre");
+ void telaBackup(){root.removeAllViews();header("Backup","Arquivo criptografado. Sem a senha, não abre.");
   LinearLayout k=card();
   k.addView(tv("Exporta pacientes, vitais, medicações, complicações, procedimentos, catálogos e fotos num único arquivo protegido (AES-256). Guarde a senha: sem ela não há recuperação.",15,INK,false));
   EditText senha=campo(k,"Senha do backup *","Mínimo 6 caracteres","",false);
   senha.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
-  Button exp=btn("⬆️ Exportar backup protegido",TEAL);
+  Button exp=btn("Exportar backup",TEAL);
   exp.setOnClickListener(x->{if(senha.getText().toString().length()<6){toast("Senha com pelo menos 6 caracteres");return;}
    senhaBackup=senha.getText().toString();
    Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");
-   i.putExtra(Intent.EXTRA_TITLE,"vetplantao-backup-"
-    +new SimpleDateFormat("yyyy-MM-dd").format(new Date())+"-protegido.json");
+   i.putExtra(Intent.EXTRA_TITLE,"vetplantao-backup-"+new SimpleDateFormat("yyyy-MM-dd").format(new Date())+"-protegido.json");
    startActivityForResult(i,21);});k.addView(exp);
-  Button imp=btnGhost("⬇️ Importar backup (pede a senha)");
+  Button imp=btnGhost("Importar backup");
   imp.setOnClickListener(x->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");
    startActivityForResult(i,22);});k.addView(imp);
   Button vol=btn("← Pacientes",TEAL);vol.setOnClickListener(x->telaPacientes());root.addView(vol);}
@@ -539,7 +541,7 @@ public class MainActivity extends Activity{
    env.put("dados",Base64.encodeToString(cifrado,Base64.NO_WRAP));
    OutputStream out=getContentResolver().openOutputStream(uri);
    out.write(env.toString(2).getBytes(StandardCharsets.UTF_8));out.close();
-   toast("Backup protegido exportado 🔐");}catch(Exception e){toast("Erro ao exportar: "+e.getMessage());}}
+   toast("Backup protegido exportado ");}catch(Exception e){toast("Erro ao exportar: "+e.getMessage());}}
  void pedirSenhaImportar(final Uri uri){
   EditText senha=new EditText(this);senha.setHint("Senha do backup");
   senha.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -590,53 +592,53 @@ public class MainActivity extends Activity{
    while(c.moveToNext()){File f=new File(getFilesDir(),new File(c.getString(1)).getName());
     ContentValues cv=new ContentValues();cv.put("foto",f.exists()?f.getAbsolutePath():"");
     w.update("pacientes",cv,"id=?",new String[]{""+c.getInt(0)});}c.close();
-   db.seed();reagendarTudo();toast("Backup importado ✅");telaPacientes();
+   db.seed();reagendarTudo();toast("Backup importado");telaPacientes();
   }catch(Exception e){toast("Não abriu — senha errada ou arquivo inválido");}}
 
  // ---------------- plantão ----------------
  String textoPlantao(){StringBuilder s=new StringBuilder();
-  s.append("🐾 PASSAGEM DE PLANTÃO — INTERNAÇÃO\n").append(fmt(System.currentTimeMillis())).append("\n");
+  s.append("PASSAGEM DE PLANTÃO — INTERNAÇÃO\n").append(fmt(System.currentTimeMillis())).append("\n");
   Cursor c=db.getReadableDatabase().rawQuery("SELECT * FROM pacientes WHERE status='internado' ORDER BY baia,nome",null);
   if(c.getCount()==0)s.append("\nSem pacientes internados.\n");
   while(c.moveToNext()){int id=colI(c,"id");
    s.append("\n━━━━━━━━━━━━━━\n");
    s.append("Baia ").append(col(c,"baia")).append(" — ").append(col(c,"nome"))
-    .append(" (").append(col(c,"especie")).append(" ").append(col(c,"raca")).append(", ").append(col(c,"peso")).append(" kg)\n");
+    .append(" (").append(col(c,"especie")).append(" ").append(col(c,"raca")).append(", ").append(col(c,"peso")).append("kg)\n");
    if(!col(c,"tutor").isEmpty())s.append("Tutor: ").append(col(c,"tutor")).append(" ").append(col(c,"telefone")).append("\n");
    if(!col(c,"diagnostico").isEmpty())s.append("Dx: ").append(col(c,"diagnostico")).append("\n");
-   if(!col(c,"alergias").isEmpty())s.append("⚠️ Alergias: ").append(col(c,"alergias")).append("\n");
-   if(!col(c,"fluido").isEmpty())s.append("💧 Fluido: ").append(col(c,"fluido")).append("\n");
+   if(!col(c,"alergias").isEmpty())s.append("Alergias: ").append(col(c,"alergias")).append("\n");
+   if(!col(c,"fluido").isEmpty())s.append("Fluido: ").append(col(c,"fluido")).append("\n");
    Cursor cp=db.getReadableDatabase().rawQuery(
     "SELECT texto,gravidade FROM complicacoes WHERE paciente=? AND resolvida=0 ORDER BY ts",new String[]{""+id});
-   while(cp.moveToNext())s.append("⚠️ Complicação: ").append(cp.getString(0))
+   while(cp.moveToNext())s.append("Complicação: ").append(cp.getString(0))
      .append(" (").append(cp.getString(1)).append(")\n");cp.close();
    Cursor vt=db.getReadableDatabase().rawQuery("SELECT * FROM vitais WHERE paciente=? ORDER BY ts DESC LIMIT 1",new String[]{""+id});
    if(vt.moveToFirst()){s.append("Vitais ").append(hora(colL(vt,"ts"))).append(": FC ").append(col(vt,"fc"))
-     .append(" FR ").append(col(vt,"fr")).append(" T° ").append(col(vt,"temp"))
-     .append(" mucosas ").append(col(vt,"mucosa")).append(" TPC ").append(col(vt,"tpc"))
-     .append(" glic ").append(col(vt,"glicemia"));
+     .append("FR ").append(col(vt,"fr")).append("T° ").append(col(vt,"temp"))
+     .append("mucosas ").append(col(vt,"mucosa")).append("TPC ").append(col(vt,"tpc"))
+     .append("glic ").append(col(vt,"glicemia"));
     if(!col(vt,"obs").isEmpty())s.append(" • ").append(col(vt,"obs"));s.append("\n");
     String a=alertaVitais(col(c,"especie"),col(vt,"fc"),col(vt,"fr"),col(vt,"temp"),col(vt,"glicemia"));
-    if(!a.isEmpty())s.append("⚠️ ").append(a).append("\n");}vt.close();
+    if(!a.isEmpty())s.append(" ").append(a).append("\n");}vt.close();
    Cursor m=db.getReadableDatabase().rawQuery("SELECT * FROM meds WHERE paciente=? AND ativo=1 ORDER BY proxima",new String[]{""+id});
-   while(m.moveToNext())s.append("💊 ").append(col(m,"nome")).append(" ").append(col(m,"dose")).append(" ")
+   while(m.moveToNext())s.append(" ").append(col(m,"nome")).append(" ").append(col(m,"dose")).append(" ")
      .append(col(m,"via")).append(" ").append(colI(m,"freq")).append("/").append(colI(m,"freq"))
      .append("h — próxima ").append(fmt(colL(m,"proxima"))).append("\n");m.close();
    Cursor pr=db.getReadableDatabase().rawQuery("SELECT * FROM procedimentos WHERE paciente=? AND feito=0 ORDER BY quando",new String[]{""+id});
-   while(pr.moveToNext())s.append("🩺 Procedimento pendente: ").append(col(pr,"nome"))
+   while(pr.moveToNext())s.append("Procedimento pendente: ").append(col(pr,"nome"))
      .append(" ").append(fmt(colL(pr,"quando"))).append("\n");pr.close();
    Cursor ex=db.getReadableDatabase().rawQuery("SELECT * FROM exames WHERE paciente=? AND feito=0 ORDER BY quando",new String[]{""+id});
-   while(ex.moveToNext())s.append("🕐 Exame pendente: ").append(col(ex,"tipo")).append(" ").append(fmt(colL(ex,"quando"))).append("\n");ex.close();
+   while(ex.moveToNext())s.append("Exame pendente: ").append(col(ex,"tipo")).append(" ").append(fmt(colL(ex,"quando"))).append("\n");ex.close();
    Cursor ck=db.getReadableDatabase().rawQuery("SELECT COUNT(*) FROM checklist WHERE paciente=? AND feito=0",new String[]{""+id});
-   if(ck.moveToFirst()&&ck.getInt(0)>0)s.append("☑️ Checklist: ").append(ck.getInt(0)).append(" itens pendentes\n");ck.close();}
-  c.close();s.append("\nBom plantão! 🐾");return s.toString();}
+   if(ck.moveToFirst()&&ck.getInt(0)>0)s.append("Checklist: ").append(ck.getInt(0)).append("itens pendentes\n");ck.close();}
+  c.close();s.append("\nBom plantão.");return s.toString();}
  void telaPlantao(){root.removeAllViews();header("Passagem de plantão","Resumo automático dos internados");
   final String texto=textoPlantao();
   LinearLayout k=card();TextView t=tv(texto,14,INK,false);t.setTextIsSelectable(true);k.addView(t);
-  Button copiar=btn("📋 Copiar (colar no WhatsApp)",TEAL);
+  Button copiar=btn("Copiar texto",TEAL);
   copiar.setOnClickListener(x->{ClipboardManager cm=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
-   cm.setPrimaryClip(ClipData.newPlainText("plantao",texto));toast("Copiado! Cola no grupo 📋");});root.addView(copiar);
-  Button compartilhar=btn("Compartilhar no WhatsApp",GRN);
+   cm.setPrimaryClip(ClipData.newPlainText("plantao",texto));toast("Copiado");});root.addView(copiar);
+  Button compartilhar=btnGhost("Compartilhar");
   compartilhar.setOnClickListener(x->{Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");
    i.putExtra(Intent.EXTRA_TEXT,texto);startActivity(Intent.createChooser(i,"Passagem de plantão"));});root.addView(compartilhar);
   Button salvar=btnGhost("Salvar arquivo .txt");
@@ -652,7 +654,7 @@ public class MainActivity extends Activity{
    new String[]{""+mid});
   if(c.moveToFirst()){long quando=c.getLong(3);
    Intent i=new Intent(this,LembreteReceiver.class);
-   i.putExtra("titulo","💊 "+c.getString(4)+" (Baia "+c.getString(5)+")");
+   i.putExtra("titulo",c.getString(4)+" (Baia "+c.getString(5)+")");
    i.putExtra("texto",c.getString(0)+" "+c.getString(1)+" "+c.getString(2));
    PendingIntent pi=PendingIntent.getBroadcast(this,mid,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
    AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);
