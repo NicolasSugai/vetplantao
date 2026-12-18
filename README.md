@@ -41,3 +41,13 @@ Ferramenta de apoio à rotina clínica. As faixas de referência e lembretes nã
 ## 📄 Licença
 
 MIT — use, adapte e compartilhe.
+
+## v0.2
+- Abas Internados / Altas (alta, transferência, óbito) com busca e readmissão
+- Espécies e raças cadastráveis, incluindo silvestres (catálogos salvos e editáveis)
+- Complicações marcáveis com gravidade, em destaque no prontuário e na passagem de plantão
+- Cadastro rápido: só o nome é obrigatório; medicamento lança depois
+- Layout novo (cards, cores suaves, inputs/seletores modernos) e ícone do app
+- Foto tirada na hora pela câmera ou da galeria
+- Catálogos reutilizáveis: medicamentos, procedimentos, espécies e raças
+- Backup exportar/importar com senha (AES-256-GCM + PBKDF2), tudo local/offline
